@@ -67,13 +67,13 @@ func TestDue(t *testing.T) {
 }
 
 func TestReleaseURL(t *testing.T) {
-	if got := ReleaseURL("0.2.0"); got != "https://github.com/Ciao1019/ArcMD/releases/tag/v0.2.0" {
+	if got := ReleaseURL("0.2.0"); got != "https://github.com/Jongtranren/ArcMD/releases/tag/v0.2.0" {
 		t.Fatal(got)
 	}
-	if got := ReleaseURL("v0.2.0"); got != "https://github.com/Ciao1019/ArcMD/releases/tag/v0.2.0" {
+	if got := ReleaseURL("v0.2.0"); got != "https://github.com/Jongtranren/ArcMD/releases/tag/v0.2.0" {
 		t.Fatal(got)
 	}
-	if got := ReleaseURL(""); got != "https://github.com/Ciao1019/ArcMD/releases/latest" {
+	if got := ReleaseURL(""); got != "https://github.com/Jongtranren/ArcMD/releases/latest" {
 		t.Fatal(got)
 	}
 }

@@ -85,7 +85,7 @@ func renderHomebrewCask(version string, c homebrewChecksums) string {
   sha256 arm:   "%s",
          intel: "%s"
 
-  url "https://github.com/Ciao1019/ArcMD/releases/download/v#{version}/arcmd-#{version}-#{arch}.dmg"
+  url "https://github.com/Jongtranren/ArcMD/releases/download/v#{version}/arcmd-#{version}-#{arch}.dmg"
   name "ArcMD"
   desc "Arc-inspired native Markdown editor written in Go"
   homepage "https://arcmd.wl.do/"
@@ -126,22 +126,22 @@ func renderHomebrewFormula(version string, c homebrewChecksums) string {
     depends_on macos: :ventura
 
     on_arm do
-      url "https://github.com/Ciao1019/ArcMD/releases/download/v%s/arcmd-cli-%s-darwin-arm64.tar.gz"
+      url "https://github.com/Jongtranren/ArcMD/releases/download/v%s/arcmd-cli-%s-darwin-arm64.tar.gz"
       sha256 "%s"
     end
     on_intel do
-      url "https://github.com/Ciao1019/ArcMD/releases/download/v%s/arcmd-cli-%s-darwin-amd64.tar.gz"
+      url "https://github.com/Jongtranren/ArcMD/releases/download/v%s/arcmd-cli-%s-darwin-amd64.tar.gz"
       sha256 "%s"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Ciao1019/ArcMD/releases/download/v%s/arcmd-cli-%s-linux-arm64.tar.gz"
+      url "https://github.com/Jongtranren/ArcMD/releases/download/v%s/arcmd-cli-%s-linux-arm64.tar.gz"
       sha256 "%s"
     end
     on_intel do
-      url "https://github.com/Ciao1019/ArcMD/releases/download/v%s/arcmd-cli-%s-linux-amd64.tar.gz"
+      url "https://github.com/Jongtranren/ArcMD/releases/download/v%s/arcmd-cli-%s-linux-amd64.tar.gz"
       sha256 "%s"
     end
   end

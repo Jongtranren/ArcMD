@@ -47,7 +47,7 @@ func TestGenerateHomebrewTap(t *testing.T) {
 		`depends_on macos: :ventura`,
 		strings.Repeat("a", 64),
 		strings.Repeat("b", 64),
-		`url "https://github.com/Ciao1019/ArcMD/releases/download/v#{version}/arcmd-#{version}-#{arch}.dmg"`,
+		`url "https://github.com/Jongtranren/ArcMD/releases/download/v#{version}/arcmd-#{version}-#{arch}.dmg"`,
 		`binary "#{appdir}/ArcMD.app/Contents/MacOS/ArcMD", target: "arcmd"`,
 	} {
 		if !strings.Contains(cask, want) {

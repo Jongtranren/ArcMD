@@ -29,7 +29,7 @@ const (
 )
 
 // Repository is where releases are published.
-const Repository = "https://github.com/Ciao1019/ArcMD"
+const Repository = "https://github.com/Jongtranren/ArcMD"
 
 // ReleaseURL is the page of a release on GitHub, or of the latest one when
 // version is empty.

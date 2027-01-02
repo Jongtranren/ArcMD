@@ -28,7 +28,7 @@ export TMPDIR="$work"
 release="$PWD/dist/release"
 base="arcmd-$version-$target"
 appdir="$work/ArcMD.AppDir"
-owner=Ciao1019
+owner=Jongtranren
 repo=ArcMD
 homepage="https://github.com/$owner/$repo"
 mkdir -p "$appdir/usr/bin" "$appdir/usr/share/mime/packages"

@@ -143,7 +143,7 @@ Keep the matching private key outside the repository and configure it as
 the repository Actions secret `MYGO_UPDATER_PRIVATE_KEY`:
 
 ```sh
-gh secret set MYGO_UPDATER_PRIVATE_KEY --repo Ciao1019/ArcMD < /secure/path/mygo-update.key
+gh secret set MYGO_UPDATER_PRIVATE_KEY --repo Jongtranren/ArcMD < /secure/path/mygo-update.key
 ```
 
 The command reads the key through standard input. Never commit the private

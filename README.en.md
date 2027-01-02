@@ -17,13 +17,13 @@
 
 <br>
 
-<a href="https://github.com/Ciao1019/ArcMD/releases"><img src="docs/images/download-macos-en.svg" height="56" alt="Download ArcMD for macOS"></a>
-<a href="https://github.com/Ciao1019/ArcMD/releases"><img src="docs/images/download-windows-en.svg" height="56" alt="Download ArcMD for Windows"></a>
-<a href="https://github.com/Ciao1019/ArcMD/releases"><img src="docs/images/download-linux-en.svg" height="56" alt="Download ArcMD for Linux"></a>
+<a href="https://github.com/Jongtranren/ArcMD/releases"><img src="docs/images/download-macos-en.svg" height="56" alt="Download ArcMD for macOS"></a>
+<a href="https://github.com/Jongtranren/ArcMD/releases"><img src="docs/images/download-windows-en.svg" height="56" alt="Download ArcMD for Windows"></a>
+<a href="https://github.com/Jongtranren/ArcMD/releases"><img src="docs/images/download-linux-en.svg" height="56" alt="Download ArcMD for Linux"></a>
 
 <sub>The Linux desktop app, including the AppImage, requires GTK 4.14 or later on the host.</sub>
 
-<sub>Version 1.0.4 · <a href="https://github.com/Ciao1019/ArcMD/releases">All Releases</a> · <a href="docs/building.md">Build from Source</a> · <a href="docs/plugins.md">Plugins</a> · <a href="docs/architecture.md">Architecture</a> · <a href="docs/telemetry.en.md">Privacy &amp; Telemetry</a></sub>
+<sub>Version 1.0.4 · <a href="https://github.com/Jongtranren/ArcMD/releases">All Releases</a> · <a href="docs/building.md">Build from Source</a> · <a href="docs/plugins.md">Plugins</a> · <a href="docs/architecture.md">Architecture</a> · <a href="docs/telemetry.en.md">Privacy &amp; Telemetry</a></sub>
 
 </div>
 
