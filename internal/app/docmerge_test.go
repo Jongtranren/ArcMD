@@ -1168,6 +1168,7 @@ func TestMergeOfAnUntitledNote(t *testing.T) {
 	const rel = "未命名.md"
 	list := func(milk string) string { return "# 购物清单\n\n- " + milk + "\n\n- 鸡蛋\n" }
 	d := newPullDemo(t, rel, [3]string{list("牛奶"), list("牛奶两盒"), list("牛奶三盒")})
+	d.a.prefs.NameFromHeading = true
 	d.a.gitResolve(rel)
 	settleMerge(d.tt)
 	d.tt.Advance(3 * time.Second)

@@ -540,6 +540,7 @@ func (a *App) documentEditor(d *document, width float32, focus bool) {
 		})
 	}
 	type editorConfig struct {
+		rel                      string
 		menuAccent               s.Color
 		options, bookmarks       uint64
 		comments                 uint64
@@ -559,7 +560,7 @@ func (a *App) documentEditor(d *document, width float32, focus bool) {
 		if d.comments != nil {
 			cGen = d.comments.OverlayGen
 		}
-		return editorConfig{
+		return editorConfig{rel: d.rel,
 			menuAccent:       accentFill(a.look),
 			options:          a.optionsRevision,
 			bookmarks:        a.bookmarkGen,
@@ -650,6 +651,15 @@ func (a *App) editorOptionsFor(width float32, focus bool, d *document) editor.Op
 		CodeFontFamily:     a.prefs.CodeFamily(),
 		FontRevision:       a.fonts.revision,
 		DocTitle:           docTitle,
+		PageName:           docTitle,
+		RenamePage: func(name string) {
+			run(func() {
+				if d.title() == docTitle && name != docTitle && name != "" && !d.ed.ReadOnly {
+					a.renameEntry(d.space, d.rel, name, false, false)
+					a.modelChanged()
+				}
+			})
+		},
 		HideFrontmatter:    hasDB,
 		ShowWordBadge:      true,
 		Column:             a.prefs.Column(),

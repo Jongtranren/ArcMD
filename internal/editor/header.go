@@ -7,6 +7,7 @@ import (
 	"github.com/Ciao1019/ArcMD/internal/document"
 	"github.com/Ciao1019/ArcMD/internal/i18n"
 	"github.com/Ciao1019/ArcMD/internal/textlayout"
+	"github.com/Ciao1019/ArcMD/internal/uimenu"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -39,7 +40,9 @@ type headerState struct {
 	// iconRect is the icon's box and coverRect the cover's, empty when
 	// there is none; titleTop is where the first block starts.
 	iconRect, coverRect ui.Rect
-	titleTop            float32
+	titleTop, nameY     float32
+	nameEditing         bool
+	nameLayout          *textlayout.TextLayout
 	coverImage          *ui.Bitmap
 	coverRes            ImageResource
 	iconOpen, coverOpen bool
@@ -64,6 +67,7 @@ type headerState struct {
 // blocks start.
 func (e *Editor) layoutHeader(o Options) float32 {
 	h := &e.header
+	h.nameLayout = nil
 	h.iconRect, h.coverRect, h.coverImage, h.coverRes = ui.Rect{}, ui.Rect{}, nil, ImageResource{}
 	if e.noteSectionChild {
 		return sectionInsetY
@@ -101,6 +105,14 @@ func (e *Editor) layoutHeader(o Options) float32 {
 		}
 		h.iconRect = ui.Rect{X: e.padding - 4, Y: top, W: iconSize + 8, H: iconSize + 8}
 		y = top + iconSize + 24
+	}
+	if o.PageName != "" && !e.printing && !e.compactCardMode() && !e.cardExpanded {
+		z := e.zoomFactor()
+		font := textlayout.Font{Family: o.FontFamily, Size: 34 * z, Weight: e.page.HeadingFontWeight(), LineHeight: 1.35}
+		h.nameY = y
+		h.nameLayout = textlayout.ShapeRichText([]ui.Span{{Text: o.PageName}}, font.Style(), e.bodyWidth())
+		_, height := h.nameLayout.Size()
+		y += height + 16*z
 	}
 	y = e.layoutFrontmatter(o, y)
 	h.titleTop = y
@@ -175,6 +187,9 @@ func (e *Editor) paintHeader(p *ui.Painter, bounds ui.Rect) {
 		span := ui.Span{Text: e.Doc.Icon, Style: style.FontSize(iconSize * .82)}
 		w, th := measureSpan(p, span)
 		p.RichText(r.X+(r.W-w)/2, r.Y+(r.H-th)/2, 0, span)
+	}
+	if h.nameLayout != nil && !h.nameEditing {
+		h.nameLayout.Draw(p, bounds.X+e.padding, bounds.Y+h.nameY, p.Theme().Text)
 	}
 	e.paintFrontmatter(p, bounds)
 }
@@ -466,5 +481,66 @@ func (e *Editor) coverMover() {
 				e.Engine.SetCoverY(h.movingY)
 			},
 		)
+	})
+}
+
+// pageNameControl keeps filename edits out of the document and its undo stack.
+func (e *Editor) pageNameControl(o *Options, layout *ui.Signal[uint64]) {
+	type state struct {
+		name    string
+		rect    ui.Rect
+		zoom    float32
+		editing bool
+	}
+	editing := ui.NewSignal(false)
+	var draft string
+	h := &e.header
+	ui.OnCleanup(func() { h.nameEditing = false })
+	ui.DynamicOn(func() state {
+		layout.Get()
+		if h.nameLayout == nil || e.ReadOnly || o.RenamePage == nil {
+			return state{}
+		}
+		_, height := h.nameLayout.Size()
+		return state{o.PageName, ui.Rect{X: e.padding, Y: h.nameY, W: e.bodyWidth(), H: height}, e.zoomFactor(), editing.Get()}
+	}, func(v state) {
+		if v.name == "" {
+			return
+		}
+		r := v.rect
+		box := ui.Row().Key("page-name").Style(style.Position(style.Absolute), style.Left(r.X), style.Top(r.Y), style.Width(r.W), style.Height(r.H), style.Cursor(style.CursorText))
+		if !v.editing {
+			box.Label(i18n.T("重命名文档")).OnClick(func() {
+				draft = v.name
+				h.nameEditing = true
+				editing.Set(true)
+				e.invalidate()
+			})
+			return
+		}
+		box.Children(func() {
+			finish := func(save, focus bool) {
+				if !editing.Peek() {
+					return
+				}
+				editing.Set(false)
+				h.nameEditing = false
+				if save && o.RenamePage != nil && o.PageName == v.name {
+					o.RenamePage(strings.TrimSpace(draft))
+				}
+				if focus {
+					e.Focus()
+				}
+				e.invalidate()
+			}
+			in := uimenu.RenameInput(&draft, func() { finish(true, true) }, func() { finish(true, false) }, func() { finish(false, true) })
+			in.Key("page-name-input").Label(i18n.T("名称")).Style(
+				style.Width(r.W), style.Height(46*v.zoom), style.FontSize(34*v.zoom),
+				style.FontWeight(style.Weight(e.page.HeadingFontWeight())), style.TextColor(style.Palette.Text),
+				style.Background(style.Transparent), style.BorderWidth(0), style.Padding(0),
+			).FocusRing(false)
+			in.AutoFocus()
+			in.SetTextSelection(0, len([]rune(draft)))
+		})
 	})
 }

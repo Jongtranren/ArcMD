@@ -10,6 +10,7 @@ import (
 
 func TestBlankLinesNewDocEnterSaveReopenAndPasteNoTrailingGhost(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.DefaultTitle = true
 	sp := a.state.ActiveSpace()
 
 	// 1. Cmd+N -> type title -> Enter -> write body with blank lines -> Cmd+S.

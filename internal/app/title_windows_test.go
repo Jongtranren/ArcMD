@@ -15,6 +15,8 @@ import (
 // name of its title once that is over.
 func TestTitleNamesAFileThatWasInUse(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	tt.Key(ui.Cmd, ui.KeyN)
 	tt.Frame()
 	a.renaming, a.renameSpace = a.doc.rel, a.doc.space.ID // so that it is saved first
@@ -42,6 +44,8 @@ func TestTitleNamesAFileThatWasInUse(t *testing.T) {
 // That is also so when another document was made before it was over.
 func TestTitleNamesAFileThatWasLeft(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	tt.Key(ui.Cmd, ui.KeyN)
 	tt.Frame()
 	first := a.doc

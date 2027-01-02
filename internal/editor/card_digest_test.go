@@ -155,10 +155,6 @@ func TestCompactCardModeHeadingScale(t *testing.T) {
 		HideHeader:     true,
 	})
 
-	if ed.isPageTitle(ed.Doc.Blocks[0]) {
-		t.Fatal("compact card mode must not treat first H1 as 34px page title")
-	}
-
 	want := map[int]float32{
 		1: 17,
 		2: 15.5,

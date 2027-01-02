@@ -613,6 +613,8 @@ func TestRenameLeavesLinksOfANamesake(t *testing.T) {
 	writePage(t, a, "Host.md", "# Host\n\n[[Trip]] [[Trip#Details|Shown]]\n")
 	writePage(t, a, "Index.md", "# Index\n\n[[Journal/Trip]]\n")
 	settle(tt)
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	a.newDoc("Journal")
 	tt.Frame()
 	for _, text := range []string{"Trip", " Draft"} {

@@ -747,7 +747,7 @@ func TestCompareFrontmatter(t *testing.T) {
 	}
 	e := FromDocument(c.Doc)
 	e.layout(Options{Width: 900, Theme: ui.LightTheme()})
-	if size := e.rows[len(e.rows)-1].size; size != 34 {
+	if size := e.rows[len(e.rows)-1].size; size != 26 {
 		t.Fatalf("the title below the YAML is %v high", size)
 	}
 	// Without properties there was no line that could go, not even an empty one.

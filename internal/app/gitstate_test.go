@@ -1830,6 +1830,8 @@ func TestGitWorksBeforeATitleNamesTheFile(t *testing.T) {
 	d := newGitDemo(t)
 	d.changes(2)
 	d.show()
+	d.a.prefs.DefaultTitle = true
+	d.a.prefs.NameFromHeading = true
 	d.a.newDoc("")
 	d.settle()
 	release := d.held()

@@ -70,6 +70,7 @@ func TestRenameWithAssetsKeepsSource(t *testing.T) {
 // pictures get theirs. What is typed next goes where the caret was.
 func TestTitleInSourceKeepsCaret(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.NameFromHeading = true
 	sp := a.state.ActiveSpace()
 	sp.PerDocAssets = true
 	a.newDoc("")

@@ -547,6 +547,8 @@ func TestPerDocumentAssetsLifecycle(t *testing.T) {
 	}
 
 	// 2. Insert image into a newly created untitled document, then let title auto-rename it.
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	a.newDoc("")
 	tt.Frame()
 	if a.doc == nil || a.doc.rel != "未命名.md" {
@@ -705,6 +707,8 @@ func TestBesideDocSubdirAssetsLifecycle(t *testing.T) {
 	}
 
 	// 2. Create untitled doc, insert image -> assets/未命名/diagram.png, then title auto-renames.
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	a.newDoc("")
 	tt.Frame()
 	img, data := pngFile(t, "diagram.png")

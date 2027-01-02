@@ -1823,6 +1823,7 @@ func (a *App) databasePeekContent(dbDoc *document, width float32) {
 		}
 		peekDocOpts := func() editor.Options {
 			edOpts := a.editorOptionsFor(max(float32(220), width-24), false, pd)
+			edOpts.PageName = "" // The peek panel has its own header.
 			edOpts.Outline = false
 			edOpts.SetOutline = nil
 			edOpts.Minimap = false

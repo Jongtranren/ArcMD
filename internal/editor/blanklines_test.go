@@ -424,7 +424,7 @@ func TestBlankLinesEditorLayoutEnterBackspaceAndNoUnfocusedPlaceholder(t *testin
 	focus(spacedEd, spacedTT)
 	spacedEd.SetSelection(0, 0)
 	spacedTT.Frame()
-	if spacedTT.HasText("输入「/」插入内容") {
+	if spacedTT.HasText("输入 [/] 插入内容") {
 		t.Fatalf("unfocused empty paragraphs should not show placeholder hint: %v", spacedTT.Texts())
 	}
 	emptyLeaf := spacedEd.Doc.Leaves()[1]

@@ -39,7 +39,7 @@ type layoutPageKey struct {
 	latinXHeightRatio             float32
 	codeFontFamily                string
 	fontRevision                  uint64
-	noteKey                       string
+	noteKey, pageName             string
 	codeNoWrap                    bool
 	noVisualAutoSpace             bool
 	noSmartWrap                   bool
@@ -63,7 +63,7 @@ func sameLayoutPageKey(a, b layoutPageKey) bool {
 		a.column == b.column &&
 		a.zoom == b.zoom &&
 		a.fullWidth == b.fullWidth &&
-		a.noteKey == b.noteKey &&
+		a.noteKey == b.noteKey && a.pageName == b.pageName &&
 		a.codeNoWrap == b.codeNoWrap &&
 		a.noVisualAutoSpace == b.noVisualAutoSpace &&
 		a.noSmartWrap == b.noSmartWrap &&
@@ -988,7 +988,8 @@ type Options struct {
 	// PDFBodyFont, PDFBodyLatinFont and PDFCodeFont identify faces registered
 	// by the PDF host.
 	PDFBodyFont, PDFBodyLatinFont, PDFCodeFont bool
-	DocTitle                                   string
+	DocTitle, PageName                         string
+	RenamePage                                 func(string)
 	Column                                     float32
 	FullWidth                                  bool
 	Width                                      float32
@@ -2156,6 +2157,7 @@ func View(e *Editor, o Options) ui.Element {
 						e.starter()
 					}
 				})
+				e.pageNameControl(&o, layoutUpdate)
 				type headerControls struct {
 					visible, coverHover, moving, editable, fm, movable, picCover, dark bool
 					accent                                                             s.Color
@@ -2619,6 +2621,7 @@ func (e *Editor) layout(o Options) {
 		e.laidInline, e.laidEscape, e.laidTypingBlock = e.inlineEditing, e.showingEscape(), e.typingBlockID
 	}()
 	pageKey := layoutPageKey{
+		pageName:          o.PageName,
 		has:               true,
 		page:              e.page,
 		fontSize:          o.FontSize,
@@ -4459,10 +4462,7 @@ func (e *Editor) paint(p *ui.Painter, bounds ui.Rect, t *ui.Theme, caret bool) {
 	if e.fileOver >= 0 {
 		e.paintFileDropPreview(p, bounds, t)
 	}
-	if len(e.Doc.Blocks) == 1 && e.Doc.Blocks[0].Kind == "paragraph" && e.Len() == 0 && !e.focused && e.placeholder == "" {
-		// The starter below says the rest.
-		p.Text(p.ShapeText(i18n.T("开始写作"), s.FontSize(16*e.zoomFactor()), 0), bounds.X+e.padding, bounds.Y+e.header.titleTop+4, t.TextMuted.Alpha(.8))
-	}
+
 	inlineCaretDoc, hasInlineCaret := e.paintInlineMathPopover(p, bounds, t)
 	caretMoving := false
 	caretBlock := e.Engine.LeafAt(e.Caret).Block
@@ -4786,13 +4786,6 @@ func (e *Editor) copyBlock(id string) {
 	}
 }
 
-func (e *Editor) isPageTitle(b *document.Block) bool {
-	if e.compactCardMode() || e.cardDigest || e.cardExpanded {
-		return false
-	}
-	return e.isFirstBlock(b) && b.Kind == "heading" && b.Level <= 1
-}
-
 // isFirstBlock reports whether the page begins with b.
 func (e *Editor) isFirstBlock(b *document.Block) bool {
 	blocks := e.Doc.Blocks
@@ -4835,24 +4828,18 @@ func (e *Editor) paintHint(p *ui.Painter, bounds ui.Rect, r row, t *ui.Theme) {
 		return
 	}
 	hint := ""
-	size := float32(16)
+	size := 16 * e.zoomFactor()
 	switch {
 	case b.Kind == "heading":
-		if e.compactCardMode() {
-			size, _, _, _ = compactCardHeadingMetrics(b.Level)
-			hint = blockLabel(b)
-		} else {
-			size = []float32{26, 22, 20, 18, 16, 16}[max(1, min(6, b.Level))-1]
-			if e.isPageTitle(b) {
-				size, hint = 34, i18n.T("请输入标题")
-			} else {
-				hint = blockLabel(b)
-			}
-		}
+		size = r.size
+		hint = blockLabel(b)
 	case b.Kind == "toggle":
 		hint = i18n.T("折叠块")
-	case e.focused && e.Caret == r.leaf.Start && (b.Kind == "paragraph" || b.Kind == "bullet" || b.Kind == "numbered" || b.Kind == "task"):
-		hint = i18n.T("输入「/」插入内容")
+	case b.Kind == "paragraph" || b.Kind == "bullet" || b.Kind == "numbered" || b.Kind == "task":
+		blankPage := len(e.Doc.Blocks) == 1 && b.Kind == "paragraph" && e.Len() == 0
+		if blankPage || e.focused && e.Caret == r.leaf.Start {
+			hint = i18n.T("输入 [/] 插入内容")
+		}
 	}
 	if e.placeholder != "" {
 		hint = ""
@@ -4864,7 +4851,7 @@ func (e *Editor) paintHint(p *ui.Painter, bounds ui.Rect, r row, t *ui.Theme) {
 		return
 	}
 	line := r.layout.Caret(0)
-	span := ui.Span{Text: hint, Style: s.Of(s.FontSize(size*e.zoomFactor()), s.TextColor(e.page.Placeholder))}
+	span := ui.Span{Text: hint, Style: s.Of(s.FontSize(size), s.TextColor(e.page.Placeholder))}
 	if b.Kind == "heading" {
 		span.Style = s.Of(span.Style, s.FontWeight(s.Weight(e.page.HeadingFontWeight())))
 	}

@@ -56,6 +56,8 @@ func phoneTap(t *testing.T, tt *ui.Tester, key string) {
 
 func TestPhoneNewDocument(t *testing.T) {
 	a, tt := phoneTest(t, 360, 760)
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	phoneTap(t, tt, "新建文档")
 	if a.doc == nil || !isUntitled(a.doc.title()) {
 		t.Fatal("new document did not open")
@@ -224,7 +226,7 @@ func TestPhoneInputAndSuspend(t *testing.T) {
 	tt.Frame()
 	tt.Advance(autosaveDelay + time.Second)
 	tt.Frame()
-	if s, err := vault.Read(root(a), "中文.md"); err != nil || !strings.Contains(s, "自动保存") {
+	if s, err := vault.Read(root(a), a.doc.rel); err != nil || !strings.Contains(s, "自动保存") {
 		t.Fatalf("autosave: %q %v", s, err)
 	}
 	for _, key := range []string{"返回", "文档操作", "撤销", "加粗", "斜体", "无序列表", "任务列表", "锁定文档（只读）"} {

@@ -68,6 +68,7 @@ func TestDailyNoteFromTemplateAndNewFromTemplate(t *testing.T) {
 	}
 	// From the palette, a template makes a new document in the folder,
 	// named for its title once it is open.
+	a.prefs.NameFromHeading = true
 	a.openPalette()
 	a.palette.query = "从模板新建：日记"
 	a.modelChanged()

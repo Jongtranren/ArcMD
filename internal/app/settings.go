@@ -790,11 +790,13 @@ func (a *App) settingsGeneral(pal settingsLook) {
 	settingsCallout(pal, "space-theme-hint", iconPalette, i18n.T("颜色、外观与图标按空间设置：在侧边栏的空间名称上右键，选择要修改的属性。"))
 
 	settingsSection(pal, i18n.T("写作"), "")
-	defaultTitle := !a.prefs.NoDefaultTitle
+	defaultTitle := a.prefs.DefaultTitle
 	settingsToggleRow(pal, "default-title", i18n.T("新建文档默认使用一级标题"), i18n.T("关闭后新建文档从空正文开始，可直接输入 ## 使用二级或其他级别标题。"), &defaultTitle, func() {
-		a.prefs.NoDefaultTitle = !defaultTitle
+		a.prefs.DefaultTitle = defaultTitle
 		a.savePrefs()
 	})
+	settingsDivider(pal)
+	settingsToggleRow(pal, "name-from-heading", i18n.T("用正文标题自动命名未命名文档"), "", &a.prefs.NameFromHeading, a.savePrefs)
 	settingsDivider(pal)
 	autosave := !a.prefs.NoAutosave
 	settingsToggleRow(pal, "autosave", i18n.T("自动保存"), fmt.Sprintf(i18n.T("编辑后自动写入文件；关闭后需按 %s 手动保存。"), a.keyLabel("save")), &autosave, a.toggleAutosave)

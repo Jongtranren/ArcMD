@@ -94,12 +94,12 @@ func TestOpticalTrackingTableTnumAndCenteredPunctuationShift(t *testing.T) {
 		LatinFontFamily: `"Newsreader", system-ui`,
 	})
 
-	// 1. Page title (34px) gets negative optical tracking and +0.25em (+8.5px) right optical center shift.
+	// 1. First H1 (26px) gets negative optical tracking and +0.25em (+6.5px) right optical center shift.
 	titleMetrics := ed.blockMetrics(ed.Doc.Blocks[0], ed.bodyWidth(), false)
 	if titleMetrics.font.LetterSpacing >= 0 {
-		t.Fatalf("expected negative optical tracking on 34px page title, got %v", titleMetrics.font.LetterSpacing)
+		t.Fatalf("expected negative optical tracking on 26px H1, got %v", titleMetrics.font.LetterSpacing)
 	}
-	wantShift := float32(0.25 * 34)
+	wantShift := float32(0.25 * 26)
 	gotShift := ed.rows[0].x - ed.padding
 	if gotShift < wantShift-0.5 || gotShift > wantShift+0.5 {
 		t.Fatalf("centered trailing fullwidth period optical shift = %v; want %v", gotShift, wantShift)

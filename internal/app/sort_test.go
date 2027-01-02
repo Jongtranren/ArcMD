@@ -86,6 +86,7 @@ func TestFolderSortByNameNatural(t *testing.T) {
 	check("第2章", "第10章", "2026-1", "2026-9", "2026-12", "Ideas")
 
 	// Autosave renames a new note in place without re-reading the tree.
+	a.prefs.DefaultTitle, a.prefs.NameFromHeading = true, true
 	a.newDoc("Journal")
 	tt.Frame()
 	tt.Type("2026-10")

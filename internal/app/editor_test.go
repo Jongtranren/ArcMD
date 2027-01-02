@@ -784,7 +784,7 @@ func TestAppSideMarginClickBlursEditor(t *testing.T) {
 
 	// Clicking right margin blurs the editor and prevents accidental typing.
 	before := a.doc.ed.Text()
-	tt.ClickAt(ui.Point{X: r.X + pad + bodyW + 24, Y: r.Y + 120})
+	tt.ClickAt(ui.Point{X: r.X + pad + bodyW + 24, Y: r.Y + 190})
 	tt.Frame()
 	tt.Frame()
 	if tt.Focused("文档") || a.doc.ed.Focused() {
@@ -796,12 +796,12 @@ func TestAppSideMarginClickBlursEditor(t *testing.T) {
 	}
 
 	// Re-focus in prose column, then click left margin between outline and prose.
-	tt.ClickAt(ui.Point{X: r.X + pad + 24, Y: r.Y + 120})
+	tt.ClickAt(ui.Point{X: r.X + pad + 24, Y: r.Y + 190})
 	tt.Frame()
 	if !tt.Focused("文档") || !a.doc.ed.Focused() {
 		t.Fatal("clicking prose column did not restore focus")
 	}
-	tt.ClickAt(ui.Point{X: r.X + pad - 70, Y: r.Y + 120})
+	tt.ClickAt(ui.Point{X: r.X + pad - 70, Y: r.Y + 190})
 	tt.Frame()
 	tt.Frame()
 	if tt.Focused("文档") || a.doc.ed.Focused() || len(a.doc.ed.BlockSelection()) != 0 {

@@ -74,6 +74,7 @@ func (p *phoneUI) page(d *document) {
 					}
 					opts := p.editorOptionsFor(width, false, d)
 					opts.Phone = true
+					opts.PageName = "" // The phone toolbar already shows the name.
 					opts.CompactMargins, opts.ShowWordBadge = true, false
 					opts.Outline, opts.Minimap, opts.SetOutline = false, false, nil
 					opts.Footer, opts.OnAskAssistant, opts.OnCustomizeToolbar = nil, nil, nil

@@ -135,34 +135,22 @@ func TestHeadingDefaultAndCustomBindings(t *testing.T) {
 	}
 }
 
-func TestFirstHeadingH2ToH6MetricsAndPlaceholders(t *testing.T) {
+func TestFirstHeadingMetricsAndPlaceholders(t *testing.T) {
 	theme := ui.LightTheme()
 
-	// H1 on Blocks[0] remains the 34px page title.
-	h1Ed := New("# ")
-	h1Ed.layout(Options{Width: 900, Theme: theme})
-	if len(h1Ed.rows) == 0 || h1Ed.rows[0].size != 34 {
-		t.Fatalf("H1 first block size = %v, want 34", h1Ed.rows[0].size)
-	}
-	if !h1Ed.isPageTitle(h1Ed.Doc.Blocks[0]) || !h1Ed.Blank() {
-		t.Fatal("empty H1 first block should be page title and Blank()")
-	}
-
-	// H2..H6 on Blocks[0] must use standard heading sizes (22, 20, 18, 16, 16), never 34px!
 	wantSizes := map[int]float32{
+		1: 26,
 		2: 22,
 		3: 20,
 		4: 18,
 		5: 16,
 		6: 16,
 	}
-	for level := 2; level <= 6; level++ {
+	for level := 1; level <= 6; level++ {
 		md := strings.Repeat("#", level) + " 美剧"
 		ed := New(md)
 		ed.layout(Options{Width: 900, Theme: theme})
-		if ed.isPageTitle(ed.Doc.Blocks[0]) {
-			t.Fatalf("H%d first block must not be treated as 34px page title", level)
-		}
+
 		if got := ed.rows[0].size; got != wantSizes[level] {
 			t.Fatalf("H%d first block size = %v, want %v", level, got, wantSizes[level])
 		}
@@ -173,7 +161,7 @@ func TestFirstHeadingH2ToH6MetricsAndPlaceholders(t *testing.T) {
 			t.Fatalf("H%d at Blocks[0] size %v != Blocks[1] size %v", level, ed.rows[0].size, second.rows[1].size)
 		}
 
-		// Empty H2..H6 at Blocks[0] must render without panicking and report Blank() == false.
+		// Only an empty H1 retains the legacy starter.
 		emptyDoc := document.New()
 		emptyDoc.Blocks = []*document.Block{document.NewBlock("heading", "")}
 		emptyDoc.Blocks[0].Level = level
@@ -187,8 +175,8 @@ func TestFirstHeadingH2ToH6MetricsAndPlaceholders(t *testing.T) {
 		if emptyEd.rows[0].size != wantSizes[level] {
 			t.Fatalf("empty H%d first block size = %v, want %v", level, emptyEd.rows[0].size, wantSizes[level])
 		}
-		if emptyEd.Blank() {
-			t.Fatalf("empty H%d first block should not report Blank() page-title starter state", level)
+		if emptyEd.Blank() != (level == 1) {
+			t.Fatalf("empty H%d first block unexpected Blank() state", level)
 		}
 	}
 }
@@ -439,5 +427,22 @@ func TestHeadingMixedBoldEmojiSelectionToggle(t *testing.T) {
 				t.Fatalf("after second Cmd+B: span weights = %v, want [400]", got)
 			}
 		})
+	}
+}
+
+func TestPageNameAboveBody(t *testing.T) {
+	ed := New("body")
+	o := Options{Width: 640, Theme: ui.LightTheme()}
+	ed.layout(o)
+	top := ed.rows[0].y
+	o.PageName = "Trip"
+	ed.layout(o)
+	if ed.header.nameLayout == nil || ed.rows[0].y <= top || ed.Doc.Blocks[0].Text() != "body" {
+		t.Fatal("page name should reserve space above the unchanged body")
+	}
+	o.PageName = ""
+	ed.layout(o)
+	if ed.header.nameLayout != nil || ed.rows[0].y != top {
+		t.Fatal("stale page name layout")
 	}
 }

@@ -327,29 +327,29 @@ func TestHighlightToolbarPaletteMoreMenuAndI18n(t *testing.T) {
 	}
 }
 
-func TestSettingsNoDefaultTitleToggleAndPaletteHeadingLabels(t *testing.T) {
+func TestSettingsDefaultTitleToggleAndPaletteHeadingLabels(t *testing.T) {
 	a, tt := newTestApp(t)
 	tt.Frame()
 
 	// Toggle 新建文档默认使用一级标题 in Settings -> General -> Writing.
 	a.openSettings(tabGeneral)
 	tt.Frame()
-	if a.prefs.NoDefaultTitle {
-		t.Fatal("expected NoDefaultTitle false by default")
+	if a.prefs.DefaultTitle {
+		t.Fatal("expected DefaultTitle false by default")
 	}
 	if err := tt.Click("新建文档默认使用一级标题"); err != nil {
 		t.Fatalf("click 新建文档默认使用一级标题: %v", err)
 	}
 	tt.Frame()
-	if !a.prefs.NoDefaultTitle {
-		t.Fatal("expected NoDefaultTitle true after clicking toggle")
+	if !a.prefs.DefaultTitle {
+		t.Fatal("expected DefaultTitle true after clicking toggle")
 	}
 	saved, err := a.prefStore.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !saved.NoDefaultTitle {
-		t.Fatal("expected noDefaultTitle persisted in prefs.json")
+	if !saved.DefaultTitle {
+		t.Fatal("expected defaultTitle persisted in prefs.json")
 	}
 	a.settingsOpen = false
 	tt.Frame()
@@ -663,4 +663,21 @@ func TestCustomToolbarOpenDialogResizesWithItsWindow(t *testing.T) {
 			t.Fatalf("catalog did not reflow at width %.0f: table %v link %v", width, table, link)
 		}
 	}
+}
+
+func TestBlankDocumentNameSnapshot(t *testing.T) {
+	dir := snapshotDir(t, "set ARCMD_SNAPSHOT")
+	_, tt := newTestApp(t)
+	tt.Resize(900, 600)
+	tt.Frame()
+	tt.Key(ui.Cmd, ui.KeyN)
+	settle(tt)
+	savePNG(t, filepath.Join(dir, "blank-name.png"), tt)
+	if err := tt.Click("重命名文档"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	tt.Type("项目计划")
+	tt.Frame()
+	savePNG(t, filepath.Join(dir, "editing-name.png"), tt)
 }

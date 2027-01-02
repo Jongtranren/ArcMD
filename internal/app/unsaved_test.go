@@ -105,6 +105,8 @@ func TestLeavingADocumentNamedForItsTitle(t *testing.T) {
 				a.trashFile = os.Remove
 				a.prefs.NoAutosave = !autosave
 				sp := a.state.ActiveSpace()
+				a.prefs.DefaultTitle = true
+				a.prefs.NameFromHeading = true
 				a.newDoc("")
 				settle(tt)
 				d := a.doc
@@ -417,6 +419,8 @@ func TestRemovingExternalDocumentsWithEdits(t *testing.T) {
 // newDocWithTitle opens a new document and writes its title, which is not saved
 // yet.
 func newDocWithTitle(a *App, tt *ui.Tester, title string) *document {
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	a.newDoc("")
 	settle(tt)
 	d := a.doc
@@ -564,6 +568,7 @@ func TestClosingPickedDocumentsWithEdits(t *testing.T) {
 		t.Run(answer, func(t *testing.T) {
 			a, tt := newTestApp(t)
 			sp := a.state.ActiveSpace()
+			a.prefs.DefaultTitle, a.prefs.NameFromHeading = true, true
 			a.newDoc("")
 			settle(tt)
 			fresh := a.doc.rel

@@ -487,7 +487,7 @@ func TestSidePanelPrefs(t *testing.T) {
 	}
 }
 
-func TestNoDefaultTitleAndToolbarItemsNormalize(t *testing.T) {
+func TestDefaultTitleAndToolbarItemsNormalize(t *testing.T) {
 	if len(ValidToolbarItems) != 26 {
 		t.Fatalf("ValidToolbarItems len = %d; want 26", len(ValidToolbarItems))
 	}
@@ -511,11 +511,11 @@ func TestNoDefaultTitleAndToolbarItemsNormalize(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.NoDefaultTitle || p.ToolbarItems != nil {
-		t.Fatalf("defaults = (%v, %v); want (false, nil)", p.NoDefaultTitle, p.ToolbarItems)
+	if p.DefaultTitle || p.ToolbarItems != nil {
+		t.Fatalf("defaults = (%v, %v); want (false, nil)", p.DefaultTitle, p.ToolbarItems)
 	}
 
-	p.NoDefaultTitle = true
+	p.DefaultTitle = true
 	p.ToolbarItems = []string{"math", ToolbarSeparator, "invalid", "table", "math", "code-block", ToolbarSeparator, "", "source", "table", "inline-color", "inline-color"}
 	if err := s.Save(p); err != nil {
 		t.Fatal(err)
@@ -524,8 +524,8 @@ func TestNoDefaultTitleAndToolbarItemsNormalize(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !loaded.NoDefaultTitle {
-		t.Fatal("NoDefaultTitle did not round-trip")
+	if !loaded.DefaultTitle {
+		t.Fatal("DefaultTitle did not round-trip")
 	}
 	want := []string{"math", ToolbarSeparator, "table", "code-block", ToolbarSeparator, "source", "inline-color"}
 	if len(loaded.ToolbarItems) != len(want) {
@@ -555,7 +555,7 @@ func TestNoDefaultTitleAndToolbarItemsNormalize(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if stringContains(string(raw), "toolbarItems") || stringContains(string(raw), "noDefaultTitle") {
+	if stringContains(string(raw), "toolbarItems") || stringContains(string(raw), "defaultTitle") {
 		t.Fatalf("zero values should be omitted from json: %s", raw)
 	}
 }

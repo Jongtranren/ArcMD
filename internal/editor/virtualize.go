@@ -775,7 +775,7 @@ func (e *Editor) blockMetrics(b *document.Block, w float32, header bool) blockMe
 		m.font.Weight = e.page.HeadingFontWeight()
 		m.font.Features = "chws"
 		m.font.LetterSpacing = 0
-		isPageTitle := false
+
 		if e.compactCardMode() {
 			sz, lh, top, bot := compactCardHeadingMetrics(level)
 			m.font.Size = sz * z
@@ -800,24 +800,14 @@ func (e *Editor) blockMetrics(b *document.Block, w float32, header bool) blockMe
 			m.font.LineHeight = []float32{36.4, 30.8, 28, 25.2, 26, 26}[level-1] / baseH
 			m.top = []float32{26, 22, 20, 18, 18, 16}[level-1] * z
 			m.bottom = []float32{10, 8, 8, 8, 8, 8}[level-1] * z
-			if e.isFirstBlock(b) {
-				if e.Doc.Blocks[0].ID == b.ID {
-					m.top = 0
-				}
-				if b.Level <= 1 {
-					// A level-1 first heading is the page title: 34 on 55.25.
-					m.font.Size, m.font.LineHeight = 34*z, 55.25/34
-					m.bottom = 22 * z
-					isPageTitle = true
-				}
+			if e.Doc.Blocks[0].ID == b.ID {
+				m.top = 0
 			}
 		}
 		if e.page.HeadingLetterSpacing != 0 {
 			m.font.LetterSpacing = e.page.HeadingLetterSpacing * m.font.Size
 		} else if !e.compactCardMode() {
 			switch {
-			case isPageTitle:
-				m.font.LetterSpacing = -0.022 * m.font.Size
 			case level == 1:
 				m.font.LetterSpacing = -0.018 * m.font.Size
 			case level == 2:

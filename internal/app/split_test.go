@@ -38,7 +38,7 @@ func TestSplitIndependentEditing(t *testing.T) {
 	original := []string{left.ed.Text(), right.ed.Text()}
 	for i, text := range []string{"first ", "second "} {
 		pane := a.split.panes[i]
-		tt.ClickAt(ui.Point{X: pane.bounds.X + 80, Y: pane.bounds.Y + 100})
+		tt.ClickAt(ui.Point{X: pane.bounds.X + 80, Y: pane.bounds.Y + 180})
 		pane.doc.ed.SetSelection(0, 0)
 		tt.Type(text)
 		tt.Frame()

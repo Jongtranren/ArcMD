@@ -18,6 +18,7 @@ import (
 	"github.com/Ciao1019/ArcMD/internal/pdfdoc"
 	"github.com/Ciao1019/ArcMD/internal/prefs"
 	"github.com/Ciao1019/ArcMD/internal/uiscroll"
+	"github.com/Ciao1019/ArcMD/internal/vault"
 	"github.com/Ciao1019/ArcMD/internal/whiteboard"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -129,6 +130,9 @@ func (a *App) coverOptions(c pageCover, d, over *document, width float32, dark b
 	o.Resizing = a.pageResizing()
 	o.Column, o.FullWidth = a.prefs.Column(), a.prefs.FullWidth()
 	o.DocTitle = path.Base(d.rel)
+	if !vault.IsDatabase(d.rel) {
+		o.PageName = d.title()
+	}
 	o.HideReadOnlyNotice = true
 	o.Outline, o.SetOutline = !a.prefs.OutlineClosed, a.setOutline
 	o.OutlineWidth, o.SetOutlineWidth = a.prefs.EffectiveOutlineWidth(), a.setOutlineWidth

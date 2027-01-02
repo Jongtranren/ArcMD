@@ -2081,16 +2081,11 @@ func (a *App) newDocAt(dir string, index int) {
 			names[i] = n.Name
 		}
 	}
-	// An empty title to type, its placeholder showing, and the starter
-	// below — or a single empty paragraph when default H1 titles are off;
-	// the file is named for its first heading once it has one.
 	doc := model.New()
-	if a.prefs != nil && a.prefs.NoDefaultTitle {
-		doc.Blocks = []*model.Block{model.NewBlock("paragraph", "")}
-	} else {
+	if a.prefs != nil && a.prefs.DefaultTitle {
 		title := model.NewBlock("heading", "")
 		title.Level = 1
-		doc.Blocks = []*model.Block{title, model.NewBlock("paragraph", "")}
+		doc.Blocks = []*model.Block{title, doc.Blocks[0]}
 	}
 	content := a.exportNewMarkdown(doc)
 	rel, err := vault.CreateFile(sp.Root, dir, untitled, ".md", content)
@@ -2145,7 +2140,9 @@ func (a *App) followTitle() {
 		return // a name is being typed for it
 	}
 	name := vault.Title(d.rel)
-	record := !isUntitled(name) && name != d.named
+	// Database records have their own naming rules, independent of the writing preference.
+	follow := a.prefs != nil && a.prefs.NameFromHeading && (isUntitled(name) || name == d.named)
+	record := !follow
 	if record && !a.isNewRecord(d) {
 		return
 	}
@@ -2309,6 +2306,10 @@ func (a *App) finishRename(openDuplicated bool) {
 		}
 		return
 	}
+	a.renameEntry(sp, rel, name, dupPending, openPending)
+}
+
+func (a *App) renameEntry(sp *space.Space, rel, name string, dupPending, openPending bool) {
 	renaming := a.residentDocument(sp.ID, rel)
 	if a.autosaveEnabled() && !a.flush() {
 		if dupPending {

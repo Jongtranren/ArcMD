@@ -19,10 +19,12 @@ func saveSettle(tt *ui.Tester) {
 	tt.Frame()
 }
 
-// A new document starts in its empty title, with the starter below, and
+// With H1 enabled, a new document starts in its empty title, with the starter below, and
 // its file is named by the title written, and renamed while it changes.
 func TestNewDocumentIsNamedByItsTitle(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	tt.Key(ui.Cmd, ui.KeyN)
 	tt.Frame()
 	if a.doc == nil || a.doc.rel != "未命名.md" {
@@ -64,6 +66,7 @@ func TestNewDocumentIsNamedByItsTitle(t *testing.T) {
 // knows the file by that.
 func TestNewDocumentIsNamedByItsTitleAfterAnotherProgramWrote(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.DefaultTitle, a.prefs.NameFromHeading = true, true
 	tt.Key(ui.Cmd, ui.KeyN)
 	tt.Frame()
 	tt.Type("Trip")
@@ -138,6 +141,8 @@ func TestNewDocumentFromLibraryWaitsForUnsavedDecision(t *testing.T) {
 // never renamed for its title.
 func TestTitleNameTakenAndOldDocuments(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	// Welcome's title is "Welcome to ArcMD", its file Welcome.
 	a.doc.ed.SetSelection(0, 0)
 	tt.Type("Hi ")
@@ -161,6 +166,8 @@ func TestTitleNameTakenAndOldDocuments(t *testing.T) {
 // history, and the starter goes once something is written.
 func TestStarterBeginsTheBody(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	tt.Key(ui.Cmd, ui.KeyN)
 	tt.Frame()
 	tt.Type("Plan")
@@ -219,6 +226,8 @@ func kindsOf(a *App) []string {
 // element, so the focus and the next composition carry on.
 func TestTitleFollowKeepsComposition(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	tt.Key(ui.Cmd, ui.KeyN)
 	tt.Frame()
 	tt.Compose("lv", 2)
@@ -252,6 +261,8 @@ func TestTitleFollowKeepsComposition(t *testing.T) {
 // without re-reading the whole space folder.
 func TestTitleRenameUpdatesSidebarTreeInPlace(t *testing.T) {
 	a, tt := newTestApp(t)
+	a.prefs.DefaultTitle = true
+	a.prefs.NameFromHeading = true
 	tt.Key(ui.Cmd, ui.KeyN)
 	tt.Frame()
 	tt.Type("Trip")
@@ -287,7 +298,7 @@ func TestCreateFileWithAutosaveOff(t *testing.T) {
 		{"named board", "Sketch" + vault.ExtWhiteboard, func(a *App) { a.newWhiteboardNamed("", "Sketch") }},
 		{"untitled board", untitledBoard + vault.ExtWhiteboard, func(a *App) { a.newWhiteboard("") }},
 		{"named document", "Plan.md", func(a *App) { a.newDocNamed("", "Plan") }},
-		{"template", "Welcome to ArcMD.md", func(a *App) { a.newFromTemplate("", templates.Template{Path: "Welcome.md"}) }},
+		{"template", untitled + ".md", func(a *App) { a.newFromTemplate("", templates.Template{Path: "Welcome.md"}) }},
 		{"daily", templates.DailyPath(today()), func(a *App) { a.openDaily() }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -120,10 +120,12 @@ type Prefs struct {
 	// LineEnding selects the line terminator written to Markdown files:
 	// "" (auto: preserve each existing file's style, defaulting to LF for new files),
 	// "lf" (always \n), or "crlf" (always \r\n).
-	LineEnding string `json:"lineEnding,omitempty"`
-	NoAutoPair bool   `json:"noAutoPair,omitempty"`
-	// NoDefaultTitle starts newly created blank documents with an empty
-	// paragraph instead of a default H1 page title.
+	LineEnding      string `json:"lineEnding,omitempty"`
+	NoAutoPair      bool   `json:"noAutoPair,omitempty"`
+	NameFromHeading bool   `json:"nameFromHeading,omitempty"`
+	// DefaultTitle opts into an empty H1 above the initial paragraph.
+	DefaultTitle bool `json:"defaultTitle,omitempty"`
+	// NoDefaultTitle preserves the legacy setting on disk. DefaultTitle controls new documents.
 	NoDefaultTitle bool `json:"noDefaultTitle,omitempty"`
 	// ToolbarVersion distinguishes an intentionally empty unified toolbar
 	// from an older toolbar whose fixed actions were never stored.
