@@ -156,7 +156,12 @@ func (a *App) submitSpace() {
 	if s := a.state.Get(f.id); s != nil {
 		switch f.edit {
 		case "name":
-			s.Name = name
+			f.open = false
+			if err := a.renameSpaceFolder(s, name); err != nil {
+				a.notify("重命名 %s 失败。%v", s.Name, err)
+			}
+			a.sidebarChanged()
+			return
 		case "icon":
 			s.SetIcon(icon, f.symbol)
 		case "theme":

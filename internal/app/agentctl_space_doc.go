@@ -227,7 +227,6 @@ func (a *App) ctlSpaceUpdate(raw []byte) (any, error) {
 		if trimmed == "" {
 			return nil, errors.New("space name cannot be empty")
 		}
-		sp.Name = trimmed
 	}
 	if p.Icon != nil || p.Symbol != nil {
 		icon := sp.Icon
@@ -316,6 +315,11 @@ func (a *App) ctlSpaceUpdate(raw []byte) (any, error) {
 		}
 		delete(a.pageTrees, sp.ID)
 		a.invalidateResolvedImages()
+	}
+	if p.Name != nil {
+		if err := a.renameSpaceFolder(sp, strings.TrimSpace(*p.Name)); err != nil {
+			return nil, err
+		}
 	}
 	if p.Switch {
 		if a.isLiveWindow() {

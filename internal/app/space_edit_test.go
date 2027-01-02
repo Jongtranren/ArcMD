@@ -1,6 +1,8 @@
 package app
 
 import (
+	"errors"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -9,10 +11,34 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+func TestSpaceRenameControl(t *testing.T) {
+	a, _ := newTestApp(t)
+	sp := a.state.ActiveSpace()
+	old, name := sp.Root, sp.Name
+	if err := os.Mkdir(filepath.Join(filepath.Dir(old), "Taken"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, raw := range []string{`{"name":"Taken"}`, `{"name":"../Outside"}`} {
+		if _, err := a.ctlSpaceUpdate([]byte(raw)); err == nil || sp.Root != old || sp.Name != name {
+			t.Fatalf("expected rename to fail without changes: %s", raw)
+		}
+	}
+	if _, err := a.ctlSpaceUpdate([]byte(`{"name":"Notes"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if sp.Root != filepath.Join(filepath.Dir(old), "Notes") {
+		t.Fatal(sp.Root)
+	}
+	if _, err := os.Stat(filepath.Join(sp.Root, a.doc.rel)); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestSpaceNameEditsInPlace(t *testing.T) {
 	a, tt := newTestApp(t)
 	settle(tt)
 	sp := a.state.ActiveSpace()
+	old := sp.Root
 	before, _ := tt.Find("Personal")
 	row, _ := tt.Find("Journal")
 	for click := 1; click <= 2; click++ {
@@ -72,7 +98,14 @@ func TestSpaceNameEditsInPlace(t *testing.T) {
 		t.Fatal("leaving an empty name should restore the original")
 	}
 	saved, err := a.store.Load()
-	if err != nil || saved.Get(sp.ID).Name != "阅读" {
+	want := filepath.Join(filepath.Dir(old), "阅读")
+	if _, err := os.Stat(old); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("original folder still present: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(want, "Journal", "Ideas.md")); err != nil {
+		t.Fatal(err)
+	}
+	if err != nil || saved.Get(sp.ID).Name != "阅读" || saved.Get(sp.ID).Root != want || sp.Root != want {
 		t.Fatalf("name was not persisted: %v", err)
 	}
 }

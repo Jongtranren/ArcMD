@@ -364,6 +364,70 @@ func (a *App) relocateSpaceFolder(sp *space.Space) {
 	}()
 }
 
+// Keep the Space pointer and relative document paths alive across a rename.
+func (a *App) renameSpaceFolder(sp *space.Space, name string) error {
+	if sp.Name == name {
+		return nil
+	}
+	old, oldName := sp.Root, sp.Name
+	root := filepath.Clean(old)
+	if sp.IsExternal() || !filepath.IsAbs(root) || root == filepath.Dir(root) ||
+		name == "" || strings.HasSuffix(name, ".") || name == ".git" || name == ".arcmd" ||
+		strings.ContainsAny(name, `/\:*?"<>|`) || !filepath.IsLocal(name) {
+		return fs.ErrInvalid
+	}
+	dst := filepath.Join(filepath.Dir(root), name)
+	if root != dst {
+		info, err := os.Lstat(root)
+		if err != nil {
+			return err
+		}
+		if !info.IsDir() || a.gitWrites(sp) {
+			return fmt.Errorf("无法重命名文件夹 %s", root)
+		}
+		for _, other := range a.state.Spaces {
+			if other != sp && (isStrictSubpath(root, other.Root) || pathsReferToSameDir(root, other.Root) || pathsReferToSameDir(dst, other.Root)) {
+				return fmt.Errorf("文件夹与空间「%s」冲突", other.Name)
+			}
+		}
+		if target, err := os.Lstat(dst); err == nil {
+			if !os.SameFile(info, target) {
+				return &os.PathError{Op: "rename", Path: dst, Err: fs.ErrExist}
+			}
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		a.releasePDFHandles(sp, "")
+		if err := os.Rename(root, dst); err != nil {
+			return err
+		}
+	}
+	sp.Name, sp.Root = name, dst
+	if err := a.saveStateStrict(); err != nil {
+		if root != dst {
+			if undo := os.Rename(dst, root); undo != nil {
+				a.syncWatches()
+				return errors.Join(err, undo)
+			}
+		}
+		sp.Name, sp.Root = oldName, old
+		return err
+	}
+	a.mergesMove(sp)
+	delete(a.pageTrees, sp.ID)
+	a.invalidateConflictsCache()
+	a.invalidateResolvedImages()
+	a.invalidatePageDBCache(sp.ID)
+	a.home.indexDirty = true
+	a.syncWatches()
+	if a.isLiveWindow() {
+		a.onGitSpaceChanged(sp.ID)
+		a.onCloudFilesChanged(sp.ID)
+		a.refreshSearch()
+	}
+	return nil
+}
+
 func (a *App) applySpaceFolderRelocation(spaceID, dir string) bool {
 	sp := a.state.Get(spaceID)
 	if sp == nil || sp.IsExternal() {
